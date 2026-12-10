@@ -137,7 +137,7 @@ nav.tab button em{font-style:normal;position:absolute;margin-left:22px;margin-to
 <section id="v-today">
  <div class="ring">
   <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--pink3)" stroke-width="14"/><circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="var(--pink)" stroke-width="14" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/><text id="pct" x="60" y="68" text-anchor="middle" font-size="24" font-weight="900" fill="currentColor">0%</text></svg>
-  <div><div class="big"><span id="streak">0</span><span style="font-size:18px"> 天</span></div><div class="sub">连续打卡（每日项目完成一半以上算一天）</div>
+  <div><div class="big"><span id="streak">0</span><span style="font-size:18px"> 天</span></div><div class="sub">连续达标（学习类每日项完成 8 成以上算一天；作息、饮食、运动不算）<br><b id="wr"></b></div>
    <div class="daynav"><button id="prev" aria-label="前一天">‹</button><b id="dlabel">今天</b><button id="next" aria-label="后一天">›</button></div></div>
  </div>
  <div id="chips" class="chips" style="margin-top:12px"></div>
@@ -227,12 +227,31 @@ const EV3=[["g01","todo","报名并考第一次 TOEIC（摸底）","2027-03-31",
 ["g09","todo","日语 3 分钟面试回答能流利说","2027-06-30","被追问 2–3 轮也接得住"],["g10","todo","准备好出愿材料","2027-07-31",""],
 ["g11","key","名大 院试","2027-08-25","约 8 月底，以当年要项为准"],["g12","key","藤田医科大 院试","2027-09-05","约 9 月初，以当年要项为准"],
 ["g13","key","名市大 院试","2027-09-15","约 9 月中，以当年要项为准"],["g14","todo","如需要：二次募集补报","2028-01-31","藤田、爱知医科大"],["g15","key","研究生入学","2028-04-01",""]];
-const PH=[["2026-12-01","2027-03-31","打基础","TOEIC 每天 60 分钟、周末再练 2–3 小时，1–3 月考一次摸底（现在约 500 分）；日语每天约 3 小时（兼职后约 1 小时），重点补听力和医疗日语；选好 2–3 位导师；3 月底前写完研究计划书第 1 稿。"],
-["2027-04-01","2027-05-31","联系导师","给导师发邮件争取面谈；研究计划书第 2 稿；确认三所学校的募集要项。"],
-["2027-06-01","2027-07-31","冲刺","6 月前第二次 TOEIC 目标 700 以上；每周练模拟面试；研究计划书第 3 稿；准备出愿材料。"],
-["2027-08-01","2027-09-30","考试","名大约 8 月底，藤田约 9 月初，名市大约 9 月中（以当年要项为准）。"],
-["2027-10-01","2028-03-31","等结果和过渡","看结果；需要的话 1–2 月二次募集补报；入学前准备。"],["2028-04-01","2028-04-30","入学","2028 年 4 月入学。"]];
-const YEAR=["TOEIC 稳定 700 以上，冲名大到 750–800","至少 1 位导师回复或愿意面谈","研究计划书改到第 3 稿以上","能用日语自然说 3 分钟面试回答"];
+const PH=[["2026-12-10","2027-01-15","起步：先把人调到学习状态","作息每周提前 30 分钟，1 月中做到 1 点前睡、9 点前起；全职每天学满 5–6 小时（第 1 周 3 小时、第 2 周 4 小时、第 3 周起 5 小时以上）；医疗英语词每天 30 个；注册 PubMed、CiNii、J-STAGE；读名大精神看护老师（牧 茂義、木野 有美）的论文摘要；开始每周 2 次线上日语会话课；找好每天看你打卡的督促人。合宿考驾照期间每天至少 1.5 小时（单词 + 跟读）。"],
+["2027-01-16","2027-02-28","回国期间打专业底子","处理国内执业证；每天 5–6 小时照常；读完一本看护研究入门和一本统计入门（会看懂平均值、t 检验、卡方、相关）；复习精神看护学；每天读 1 篇英文护理论文摘要；2 月底前定下精神看护方向的研究题目，做好 20 篇文献表。"],
+["2027-03-01","2027-03-31","家人来日本，休息","这个月不学习也不兼职。只保留两件小事：每天 15 分钟单词复习不断线，月底用 2 天把研究计划书提纲列出来。"],
+["2027-04-01","2027-05-31","联系导师","4 月中写出日语研究计划书第 1 稿（2000 字）；确认名大、名市大、藤田 2028 年度募集要项；4 月底前给名大老师发邮件（自己写→AI 改→自己重写），争取面谈；研究计划书第 2 稿；英文论文从摘要升级到每周 2 篇全文。"],
+["2027-06-01","2027-07-15","面谈和出愿","研究室访问，按老师意见改计划书第 3 稿；志願理由書 1000 字定稿；7 月上旬名大出愿（2027 年那届是 7/7–7/10）；每周 2 次模拟面试。"],
+["2027-07-16","2027-09-30","考试冲刺","每天一套 60 分钟不查词典的英文论文限时阅读；15 分钟日语面试能被追问 3 轮；名大约 8 月下旬，藤田约 9 月初，名市大约 9 月中（以当年要项为准）。"],
+["2027-10-01","2028-03-31","等结果和入学准备","看结果，需要的话 1 月二次募集补报；入学前学统计软件，读精神看护研究的基础文献。"],
+["2028-04-01","2030-03-31","读研","2028 年 4 月入学，2030 年 3 月毕业拿日本硕士；毕业前一年开始找年薪 400 万以上的工作。"],
+["2030-04-01","2031-06-30","高度人才→永住","按 80 分申请高度专门职（硕士 20＋年龄 15＋日本学位 10＋N1 15＋名大 10＋年薪 400 万 10）；满 1 年并保持 80 分后申请永住，签证不再绑定工作。"]];
+const YEAR=["英语：60 分钟内不查词典读懂一篇英文护理论文的摘要和结果，理解 8 成以上","词汇：医疗英语 3000 个、护理日语 2000 个","日语：15 分钟面试被追问也能用敬语答下来；给老师的邮件不靠 AI 也基本没错","精神看护方向研究计划书改到第 3 稿，名大老师看过","至少 1 位名大老师同意面谈","作息：1 点前睡、9 点前起"];
+const EV6=[["h01","todo","找好督促人，每天发打卡截图","2026-12-15","家人或朋友都行，没做完也要发"],
+["h02","todo","注册 PubMed、CiNii、J-STAGE，各搜 1 篇精神看护论文","2026-12-20",""],
+["h03","todo","开始每周 2 次线上日语会话课","2026-12-20","请老师专门纠错"],
+["h04","todo","读名大牧老师、木野老师近几年的论文摘要","2027-01-15","记下他们在研究什么"],
+["h05","todo","回国处理国内护士执业证","2027-01-31","大约 1 月底到 2–3 月"],
+["h06","todo","读完看护研究入门 + 统计入门各一本","2027-02-28",""],
+["h07","todo","定下研究题目，做好 20 篇文献表","2027-02-28","精神看护方向"],
+["h11","key","家人来日本（3 月休息）","2027-03-01","只保留每天 15 分钟单词复习"],
+["h08","key","名大出愿（预计 7 月上旬）","2027-07-06","以 2028 年度募集要项为准"],
+["h09","key","2030 年硕士毕业，开始高度人才工作","2030-04-01","年薪 400 万以上 → 80 分"],
+["h10","key","申请永住（80 分满 1 年）","2031-04-01","签证从此不再绑定工作"]];
+const EV7=[["t01","todo","报名 4 月 TOEIC","2027-02-20","公开考试大约提前 2 个月截止报名，以官网为准"],
+["t02","key","TOEIC 第 1 次（目标 550+：藤田免考英语）","2027-04-25","日期以官网为准"],
+["t03","key","TOEIC 第 2 次（目标 700+：名市大折算更高）","2027-06-27","8 月出愿前要拿到正式成绩单原件"],
+["t04","todo","看名市大 2028 年度要项（2027 年 4 月改组为医学系研究科看護学専攻）","2027-05-31","名市大有专业笔试，要看过去问"]];
 const LK="liyi-daka-v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -271,7 +290,31 @@ function migrate(){const v0=S.v||0;added=[];
    ["q5","日语","口语录音 10 分钟","上班时的听和说就算泛听","d","part"],["q6","考研","医疗英语 15 分钟","","d","part"],
    ["q7","考研","读 1 篇英文护理论文摘要","4 月开始","w2",""]].filter(x=>!H(x[0])).map(([id,cat,name,tip,f,mode])=>{const h={id,cat,name,tip,f};if(mode)h.mode=mode;if(id==="q7")h.start="2027-04-01";return h});
   S.habits.splice(i||S.habits.length,0,...NEW);if(!S.mode)S.mode="full"}
- S.v=5;return v0<5}
+ if(v0<6){const H=id=>S.habits.find(h=>h.id===id);
+  const rn=(id,old,name,tip,f)=>{const h=H(id);if(h&&h.name===old){h.name=name;h.tip=tip;if(f)h.f=f}};
+  rn("d11","英语 / TOEIC 60 分钟","医学英语阅读 60 分钟","先不查词典读一遍摘要，再查词精读；生词录进「复习」，分类选英语");
+  rn("p2","周末 TOEIC 2–3 小时","周末英文论文限时 60 分钟","模拟名大英语笔试：不查词典读完，用中文写出要点，再对答案");
+  rn("d15","考一次 TOEIC","名大式英语限时测验","60 分钟、不查词典读一篇英文论文","y4");
+  rn("q2","医疗英语词汇 15 分钟","医疗英语词汇 30 分钟","每天 30 个，录进「复习」");
+  rn("d10","和真人说日语","线上日语会话课","Cafetalk、italki 等，请老师专门纠错");
+  rn("p1","读 1 篇日语护理论文摘要","读 1 篇日语精神看护论文摘要","J-STAGE / CiNii 搜「精神看護」，记下 5 个专业词");
+  const NEW=[["r1","考研","护理专业 / 研究 60 分钟","按阶段：精神看护复习→研究方法与统计→读论文→写计划书","d","full"],
+   ["r2","考研","护理专业 / 研究 30 分钟","","d","part"],
+   ["r3","其他","学习时手机放到另一个房间","50 分钟学 + 10 分钟休息","d",""],
+   ["r4","其他","给督促人发今天的打卡截图","没做完也发，写一句原因","d",""],
+   ["r5","日语","写 400 字日语","计划书 / 志願理由 / 论文笔记：自己写→AI 改→自己再抄写一遍","w3",""]].filter(x=>!H(x[0])).map(([id,cat,name,tip,f,mode])=>{const h={id,cat,name,tip,f};if(mode)h.mode=mode;return h});
+  const i=Math.max(0,S.habits.findIndex(h=>h.id==="q2")+1);S.habits.splice(i||S.habits.length,0,...NEW);
+  const E=(id,old,title,note,date)=>{const e=S.events[id];if(e&&!e.done&&e.title===old){e.title=title;e.note=note;if(date)e.date=date;added.push(id)}};
+  E("g01","报名并考第一次 TOEIC（摸底）","做一次名大式英语摸底：60 分钟不查词典读 1 篇论文","名大不收 TOEIC，自出英语笔试","2027-01-15");
+  E("g07","第二次 TOEIC，目标 700 以上","英语限时阅读：60 分钟读懂 8 成以上","名大英语笔试的目标水平");
+  E("g02","选好 2–3 位想联系的导师","选好想联系的名大老师（精神看护方向）","牧 茂義 讲师、木野 有美 助教（高度実践看護開発学）；名市大、藤田各 1 位备选");
+  E("g06","给导师发邮件，争取面谈","给名大老师发邮件，争取面谈","出愿前必须先和老师商量研究内容（募集要项写明）","2027-04-30");
+  E("g03","研究计划书第 1 稿","研究计划书第 1 稿（日语 2000 字）","精神看护方向","2027-04-15");
+  for(const[id,type,title,date,note]of EV6)if(!S.events[id]){S.events[id]={id,type,title,date,time:"",note,done:false,doneAt:"",created:"2026-12-10"};added.push(id)}}
+ if(v0<7){const H=id=>S.habits.find(h=>h.id===id);
+  if(!H("t1")){const i=Math.max(0,S.habits.findIndex(h=>h.id==="p2")+1);S.habits.splice(i||S.habits.length,0,{id:"t1",cat:"考研",name:"TOEIC 练习 45 分钟",tip:"听力 + 阅读 Part 7 轮着练；为藤田（550 分免考英语）和名市大（分数折算 30 分）准备",f:"w3"})}
+  for(const[id,type,title,date,note]of EV7)if(!S.events[id]){S.events[id]={id,type,title,date,time:"",note,done:false,doneAt:"",created:"2026-12-10"};added.push(id)}}
+ S.v=7;return v0<7}
 const migrated=migrate();
 let view="today",pview="cal",cur=new Date(),month=new Date(),sel=null,col=null,armed=null,justId=null,editing=null,etype="appt";
 const today=()=>key(new Date());
@@ -281,8 +324,10 @@ const per=h=>h.f[0];const goal=h=>h.f==="d"?1:+h.f.slice(1);
 const MODES=[["full","全职学习"],["part","兼职中"]];
 const on=(h,k)=>(!h.mode||h.mode===(S.mode||"full"))&&(!h.start||(k||today())>=h.start);
 const daily=k=>S.habits.filter(h=>h.f==="d"&&on(h,k));
-const ratio=k=>{const d=daily(k);if(!d.length)return 0;const dn=day(k).done||{};return d.filter(h=>dn[h.id]).length/d.length};
-const ok=k=>ratio(k)>=0.5;
+const LIFE=["作息","饮食","运动"];const study=k=>daily(k).filter(h=>!LIFE.includes(h.cat));
+const ratio=k=>{const d=study(k);if(!d.length)return 0;const dn=day(k).done||{};return d.filter(h=>dn[h.id]).length/d.length};
+const ok=k=>ratio(k)>=0.8;
+function wrate(k){let a=weekStart(parse(k));if(key(a)<"2026-12-10")a=parse("2026-12-10");let s=0,n=0;for(let d=a;key(d)<=k;d=addD(d,1)){s+=ratio(key(d));n++}return n?s/n:0}
 function streak(){let d=new Date();if(!ok(key(d)))d=addD(d,-1);let n=0;while(ok(key(d))&&n<3660){n++;d=addD(d,-1)}return n}
 function longest(){const ks=Object.keys(S.days).filter(ok).sort();let best=0,run=0,prev=null;for(const k of ks){run=prev&&key(addD(parse(prev),1))===k?run+1:1;best=Math.max(best,run);prev=k}return best}
 const weekStart=d=>{const x=new Date(d);return addD(x,-((x.getDay()+6)%7))};
@@ -328,7 +373,7 @@ function evHTML(e,showDate){const t=today();let tm=e.time||"",sub=[];
 function rToday(){
  const k=key(cur),r=ratio(k),t=today(),isT=k===t;
  $("#arc").setAttribute("stroke-dashoffset",(314.16*(1-r)).toFixed(1));$("#pct").textContent=Math.round(r*100)+"%";
- $("#streak").textContent=streak();
+ $("#streak").textContent=streak();{const w=wrate(k);$("#wr").textContent="本周学习打卡率 "+Math.round(w*100)+"%（目标 80%）";$("#wr").style.color=w>=0.8?"var(--pink)":"var(--ink)"}
  $("#dlabel").textContent=isT?"今天 "+md(k):k===key(addD(new Date(),-1))?"昨天 "+md(k):md(k)+" 周"+WK[parse(k).getDay()];
  $("#next").style.opacity=isT?.35:1;
  /* 倒计时：未来的重要日子 */
@@ -514,7 +559,7 @@ if(typeof claude!=="undefined"&&claude&&claude.use)(async()=>{
     else if(d.id.startsWith("e-")&&v&&v.id)events[v.id]={...v}}
    const fresh=!(snap.metadata&&snap.metadata.fromCache);
    const first=!col;if(first)col=c;
-   let needMig=false;if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;if(meta.mode)S.mode=meta.mode;needMig=S.v<5}
+   let needMig=false;if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;if(meta.mode)S.mode=meta.mode;needMig=S.v<7}
    else if(first&&fresh){saveHabits();for(const k of Object.keys(S.days))if(!days[k])saveDay(k);for(const k of Object.keys(S.revs))if(!revs[k])saveRev(k);for(const k of Object.keys(S.events))if(!events[k])saveEv(k)}
    const memoK=document.activeElement===$("#memo")?key(cur):null;
    for(const k in days){if(k===memoK)days[k].memo=S.days[k]?.memo??days[k].memo;S.days[k]=days[k]}
