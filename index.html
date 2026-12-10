@@ -74,7 +74,7 @@ textarea{width:100%;min-height:70px;border-radius:14px;border:2px solid var(--li
 .go{display:flex;justify-content:space-between;align-items:center;width:100%;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:18px;font-weight:800;margin-top:10px;text-align:start}
 .empty{background:var(--card);border-radius:18px;padding:16px;text-align:center;color:var(--mute);font-size:15px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--pink3);padding:4px;border-radius:16px;margin-top:12px}
-.seg button{font-weight:800;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.seg button{font-weight:800;color:var(--mute);line-height:1.25;padding:6px 4px}.seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;background:var(--card);padding:10px;border-radius:22px}
 .cal .h{text-align:center;font-size:13px;color:var(--mute);font-weight:800}
 .cal button{aspect-ratio:1;min-height:0;border-radius:11px;font-weight:800;position:relative;font-size:15px;padding:0}
@@ -179,7 +179,9 @@ nav.tab button em{font-style:normal;position:absolute;margin-left:22px;margin-to
  <p class="note">哪次晚复习了，后面的日子会自动顺延。</p>
 </section>
 <section id="v-me" hidden>
- <div class="pagehead"><h2>我的 <small id="wlabel"></small></h2></div>
+ <div class="pagehead"><h2>我的 <small id="wlabel"></small></h2>
+  <div class="sub" style="margin-top:8px">现在的状态（会换一套每日日语计划）</div>
+  <div class="seg" id="mode" style="margin-top:6px"><button data-m="full">全职学习<small style="display:block;font-weight:600;font-size:12px">日语每天约 3 小时</small></button><button data-m="part">兼职中<small style="display:block;font-weight:600;font-size:12px">日语每天约 1 小时</small></button></div></div>
  <div class="kpis"><div><b id="k1">0</b><span>本月打卡天数</span></div><div><b id="k2">0</b><span>最长连续</span></div><div><b id="k3">0</b><span>皮肤很好的天</span></div></div>
  <details class="fold" open><summary>考研路线图 <small>到 2028 年 4 月入学</small></summary><div class="in" id="road"></div></details>
  <details class="fold"><summary>本周完成情况</summary><div class="in" id="bars"></div></details>
@@ -212,10 +214,10 @@ const DEF=[["作息","12 点半前睡觉","每周往前提 30 分钟也算进步
 ["饮食","起床 1 小时内吃早饭","要有蛋白质：鸡蛋、纳豆、酸奶、豆浆","d"],["饮食","晚饭在睡前 3 小时吃完","","d"],["饮食","没喝甜饮料、少吃甜食","奶茶、果汁、零食都算","d"],
 ["运动","快走或运动 30 分钟","","d"],["运动","徒手力量训练","深蹲、平板支撑等 15 分钟","w2"],
 ["日语","跟读 15 分钟","シャドーイング","d"],["日语","自言自语录音 10 分钟","","d"],["日语","泛听 20 分钟","通勤、做家务时听","d"],["日语","和真人说日语","店员、朋友、语言交换都行","w1"],
-["考研","英语 / TOEIC 30 分钟","","d"],["考研","研究计划或查学校资料","","w1"]];
+["考研","英语 / TOEIC 60 分钟","单词、听力、阅读轮着练","d"],["考研","研究计划或查学校资料","","w1"]];
 const DEF2=[["d13","其他","月底复盘：看日历和皮肤记录","","m1"],["d14","饮食","皮肤拍照记录一次","每月同一光线下拍","m1"],
 ["d15","考研","考一次 TOEIC","","y1"],["d16","考研","联系研究生导师","","y1"],["d17","其他","读完一本书","日语书更好","y4"]];
-const DEF3=[["p1","考研","读 1 篇日语护理论文摘要","记下 5 个专业词","w2"],["p2","考研","TOEIC 做一套模拟题","听力 + 阅读，计时做","w1"],
+const DEF3=[["p1","考研","读 1 篇日语护理论文摘要","记下 5 个专业词","w2"],["p2","考研","周末 TOEIC 2–3 小时","含一套完整模拟题，计时做","w1"],
 ["p3","日语","录一遍 3 分钟面试回答","自我介绍 / 为什么读研 / 想研究什么","w2"],["p4","其他","周日复盘：看下周日程和复习","","w1"],
 ["p5","考研","研究计划书推进一次","写一节或改一遍","m2"],["p6","考研","整理论文笔记和专业词汇","","m1"]];
 const EV3=[["g01","todo","报名并考第一次 TOEIC（摸底）","2027-03-31","先看看自己在哪个分数"],["g02","todo","选好 2–3 位想联系的导师","2027-03-31","看研究室主页和论文"],
@@ -225,7 +227,7 @@ const EV3=[["g01","todo","报名并考第一次 TOEIC（摸底）","2027-03-31",
 ["g09","todo","日语 3 分钟面试回答能流利说","2027-06-30","被追问 2–3 轮也接得住"],["g10","todo","准备好出愿材料","2027-07-31",""],
 ["g11","key","名大 院试","2027-08-25","约 8 月底，以当年要项为准"],["g12","key","藤田医科大 院试","2027-09-05","约 9 月初，以当年要项为准"],
 ["g13","key","名市大 院试","2027-09-15","约 9 月中，以当年要项为准"],["g14","todo","如需要：二次募集补报","2028-01-31","藤田、爱知医科大"],["g15","key","研究生入学","2028-04-01",""]];
-const PH=[["2026-12-01","2027-03-31","打基础","TOEIC 每天 30 分钟，1–3 月考一次摸底；日语每天约 60 分钟；选好 2–3 位导师；3 月底前写完研究计划书第 1 稿。"],
+const PH=[["2026-12-01","2027-03-31","打基础","TOEIC 每天 60 分钟、周末再练 2–3 小时，1–3 月考一次摸底（现在约 500 分）；日语每天约 3 小时（兼职后约 1 小时），重点补听力和医疗日语；选好 2–3 位导师；3 月底前写完研究计划书第 1 稿。"],
 ["2027-04-01","2027-05-31","联系导师","给导师发邮件争取面谈；研究计划书第 2 稿；确认三所学校的募集要项。"],
 ["2027-06-01","2027-07-31","冲刺","6 月前第二次 TOEIC 目标 700 以上；每周练模拟面试；研究计划书第 3 稿；准备出愿材料。"],
 ["2027-08-01","2027-09-30","考试","名大约 8 月底，藤田约 9 月初，名市大约 9 月中（以当年要项为准）。"],
@@ -254,15 +256,32 @@ function migrate(){const v0=S.v||0;added=[];
  if(v0<2)for(const[id,cat,name,tip,f]of DEF2)if(!S.habits.some(h=>h.id===id))S.habits.push({id,cat,name,tip,f});
  if(v0<3){for(const[id,cat,name,tip,f]of DEF3)if(!S.habits.some(h=>h.id===id))S.habits.push({id,cat,name,tip,f});
   for(const[id,type,title,date,note]of EV3)if(!S.events[id]){S.events[id]={id,type,title,date,time:"",note,done:false,doneAt:"",created:"2026-12-10"};added.push(id)}}
- S.v=3;return v0<3}
+ if(v0<4){const a=S.habits.find(h=>h.id==="d11"),b=S.habits.find(h=>h.id==="p2");
+  if(a&&a.name==="英语 / TOEIC 30 分钟"){a.name="英语 / TOEIC 60 分钟";if(!a.tip)a.tip="单词、听力、阅读轮着练"}
+  if(b&&b.name==="TOEIC 做一套模拟题"){b.name="周末 TOEIC 2–3 小时";b.tip="含一套完整模拟题，计时做"}}
+ if(v0<5){const H=id=>S.habits.find(h=>h.id===id);
+  const conv=(id,old,name,tip)=>{const h=H(id);if(h&&h.name===old){h.name=name;h.tip=tip;h.mode="full"}};
+  conv("d7","跟读 15 分钟","精听 + 跟读 60 分钟","带原文：先听、再对照原文弄懂、再跟读");
+  conv("d9","泛听 20 分钟","泛听 30 分钟","通勤、做家务时听，不求全懂");
+  conv("d8","自言自语录音 10 分钟","口语输出 45 分钟","自言自语录音、看图说话、3 分钟话题");
+  const w=H("d10");if(w&&w.name==="和真人说日语"&&w.f==="w1")w.f="w2";
+  const i=Math.max(0,S.habits.findIndex(h=>h.id==="d9")+1);
+  const NEW=[["q1","日语","医疗日语 30 分钟","每天 10 个护理词，录进「复习」，分类选护理","d","full"],["q2","考研","医疗英语词汇 15 分钟","","d","full"],
+   ["q3","日语","跟读 20 分钟","带原文","d","part"],["q4","日语","医疗日语 15 分钟","每天 10 个护理词，录进「复习」","d","part"],
+   ["q5","日语","口语录音 10 分钟","上班时的听和说就算泛听","d","part"],["q6","考研","医疗英语 15 分钟","","d","part"],
+   ["q7","考研","读 1 篇英文护理论文摘要","4 月开始","w2",""]].filter(x=>!H(x[0])).map(([id,cat,name,tip,f,mode])=>{const h={id,cat,name,tip,f};if(mode)h.mode=mode;if(id==="q7")h.start="2027-04-01";return h});
+  S.habits.splice(i||S.habits.length,0,...NEW);if(!S.mode)S.mode="full"}
+ S.v=5;return v0<5}
 const migrated=migrate();
 let view="today",pview="cal",cur=new Date(),month=new Date(),sel=null,col=null,armed=null,justId=null,editing=null,etype="appt";
 const today=()=>key(new Date());
 const cache=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
 const day=k=>S.days[k]||{done:{},skin:"",memo:""};
 const per=h=>h.f[0];const goal=h=>h.f==="d"?1:+h.f.slice(1);
-const daily=()=>S.habits.filter(h=>h.f==="d");
-const ratio=k=>{const d=daily();if(!d.length)return 0;const dn=day(k).done||{};return d.filter(h=>dn[h.id]).length/d.length};
+const MODES=[["full","全职学习"],["part","兼职中"]];
+const on=(h,k)=>(!h.mode||h.mode===(S.mode||"full"))&&(!h.start||(k||today())>=h.start);
+const daily=k=>S.habits.filter(h=>h.f==="d"&&on(h,k));
+const ratio=k=>{const d=daily(k);if(!d.length)return 0;const dn=day(k).done||{};return d.filter(h=>dn[h.id]).length/d.length};
 const ok=k=>ratio(k)>=0.5;
 function streak(){let d=new Date();if(!ok(key(d)))d=addD(d,-1);let n=0;while(ok(key(d))&&n<3660){n++;d=addD(d,-1)}return n}
 function longest(){const ks=Object.keys(S.days).filter(ok).sort();let best=0,run=0,prev=null;for(const k of ks){run=prev&&key(addD(parse(prev),1))===k?run+1:1;best=Math.max(best,run);prev=k}return best}
@@ -283,7 +302,7 @@ const evOn=k=>evs().filter(e=>e.date===k&&!(e.type==="todo"&&e.done)).sort((a,b)
 const q={};
 function save(docId,data){cache();if(!col)return;q[docId]=(q[docId]||Promise.resolve()).then(()=>data===null?col.doc(docId).delete():col.doc(docId).set(data)).catch(e=>{$("#sync").textContent="云端保存失败，已先存在本机："+(e&&e.message||e)})}
 const saveDay=k=>save("d-"+k,day(k));
-const saveHabits=()=>save("meta",{habits:S.habits,v:S.v});
+const saveHabits=()=>save("meta",{habits:S.habits,v:S.v,mode:S.mode||"full"});
 const saveRev=id=>save("r-"+id,S.revs[id]||null);
 const saveEv=id=>save("e-"+id,S.events[id]||null);
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -328,14 +347,14 @@ function rToday(){
  const n=dueOn(k).length;
  $("#revgo").innerHTML=n?`<button class="go" data-go="rev"><span>${isT?"今天":md(k)}要复习 ${n} 项</span><span>去复习 ›</span></button>`:"";
  /* 每日打卡 */
- const dn=day(k).done,dh=daily();let h="";
+ const dn=day(k).done,dh=daily(k);let h="";
  for(const c of CATS){const cs=dh.filter(x=>x.cat===c);if(!cs.length)continue;
   h+=`<div class="lvl">${c} · ${cs.filter(x=>dn[x.id]).length}/${cs.length}</div>`+cs.map(x=>itemHTML(x,k)).join("")}
  $("#list").innerHTML=h||'<div class="empty">还没有每日项目，去「我的」里添加</div>';
- $("#dn").textContent=dh.filter(x=>dn[x.id]).length+"/"+dh.length;
+ $("#dn").textContent=(S.mode==="part"?"兼职中 · ":"全职学习 · ")+dh.filter(x=>dn[x.id]).length+"/"+dh.length;
  /* 周月年 */
  let g="",tot=0,okn=0;
- for(const[p,lab]of LV){const hs=S.habits.filter(x=>per(x)===p);if(!hs.length)continue;tot+=hs.length;okn+=hs.filter(x=>pcount(x,k)>=goal(x)).length;
+ for(const[p,lab]of LV){const hs=S.habits.filter(x=>per(x)===p&&on(x,k));if(!hs.length)continue;tot+=hs.length;okn+=hs.filter(x=>pcount(x,k)>=goal(x)).length;
   g+=`<div class="lvl">${lab}</div>`+hs.map(x=>itemHTML(x,k)).join("")}
  $("#glist").innerHTML=(g?'<p class="note" style="margin:0 4px 4px">做了就在当天盖一个章，次数会自动累计。</p>':"")+(g||'<div class="empty">还没有周、月、年目标</div>');
  $("#gn").textContent=tot?"已达标 "+okn+"/"+tot:"";
@@ -407,11 +426,12 @@ function rMe(){
   '<p class="note" style="margin:6px 4px 0">每天、每周、每月要做的已经放进打卡项目；各阶段的里程碑在「日程 → 长期待办」里，考试日在日历上。考试日期是按往年估的，正式报名前看当年的募集要项。</p>';
  $("#k1").textContent=c;$("#k2").textContent=longest();$("#k3").textContent=Object.values(S.days).filter(d=>d.skin==="good").length;
  const s=weekStart(t);$("#wlabel").textContent="本周 "+md(key(s))+" – "+md(key(addD(s,6)));
- $("#bars").innerHTML=S.habits.filter(h=>"dw".includes(per(h))).map(h=>{let n=0;if(per(h)==="d"){for(let i=0;i<7;i++)if(day(key(addD(s,i))).done[h.id])n++}else n=pcount(h,tk);return bar(h.name,n,h.f==="d"?7:goal(h))}).join("")||'<div class="empty">还没有项目</div>';
- $("#bars2").innerHTML=S.habits.filter(h=>"my".includes(per(h))).map(h=>bar((per(h)==="m"?"本月 · ":"今年 · ")+h.name,pcount(h,tk),goal(h))).join("")||'<div class="empty">还没有月、年目标</div>';
+ $("#bars").innerHTML=S.habits.filter(h=>"dw".includes(per(h))&&on(h)).map(h=>{let n=0;if(per(h)==="d"){for(let i=0;i<7;i++)if(day(key(addD(s,i))).done[h.id])n++}else n=pcount(h,tk);return bar(h.name,n,h.f==="d"?7:goal(h))}).join("")||'<div class="empty">还没有项目</div>';
+ $("#bars2").innerHTML=S.habits.filter(h=>"my".includes(per(h))&&on(h)).map(h=>bar((per(h)==="m"?"本月 · ":"今年 · ")+h.name,pcount(h,tk),goal(h))).join("")||'<div class="empty">还没有月、年目标</div>';
+ document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===(S.mode||"full")));
  $("#hn").textContent=S.habits.length+" 项";
  $("#eds").innerHTML=S.habits.map((h,i)=>`<div class="ed" data-i="${i}"><input type="text" value="${esc(h.name)}" data-f="name" maxlength="40" aria-label="项目名称"><button class="btn d" data-a="del">${armed===h.id?"确认删除":"删除"}</button>
-  <div class="row"><select data-f="cat" aria-label="分类">${opts(CATS,h.cat)}</select><select data-f="f" aria-label="频率">${opts(FREQ,h.f)}</select><button data-a="up" aria-label="上移">↑</button><button data-a="dn" aria-label="下移">↓</button></div>
+  <div class="row"><select data-f="cat" aria-label="分类">${opts(CATS,h.cat)}</select><select data-f="f" aria-label="频率">${opts(FREQ,h.f)}</select><select data-f="mode" aria-label="哪种状态显示">${opts([["","两种状态都做"],["full","只在全职学习"],["part","只在兼职中"]],h.mode||"")}</select><button data-a="up" aria-label="上移">↑</button><button data-a="dn" aria-label="下移">↓</button></div>
   <div class="row"><input type="text" value="${esc(h.tip)}" data-f="tip" placeholder="小提示（选填）" maxlength="60" aria-label="小提示" style="flex:1"></div></div>`).join("")||'<div class="empty">没有项目了，在上面添加一个吧</div>';
  if(!$("#nc").options.length){$("#nc").innerHTML=opts(CATS,"其他");$("#nf").innerHTML=opts(FREQ,"d")}
 }
@@ -447,13 +467,14 @@ $("#edel").onclick=()=>{if(!editing)return;if(armed!==editing){armed=editing;$("
  delete S.events[editing];saveEv(editing);armed=null;closeForm();render()};
 $("#et").onkeydown=e=>{if(e.key==="Enter")$("#esave").click()};
 $("#eds").onchange=e=>{const r=e.target.closest(".ed"),f=e.target.dataset.f;if(!r||!f)return;const h=S.habits[+r.dataset.i];
- const v=e.target.value.trim();if(f==="name"&&!v){render();return}h[f]=v;saveHabits();if(f==="f")render()};
+ const v=e.target.value.trim();if(f==="name"&&!v){render();return}if(f==="mode"&&!v)delete h.mode;else h[f]=v;saveHabits();if(f==="f"||f==="mode")render()};
 $("#eds").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const i=+b.closest(".ed").dataset.i,a=b.dataset.a,H=S.habits;
  if(a==="del"){if(armed===H[i].id){H.splice(i,1);armed=null;saveHabits()}else armed=H[i].id}
  else{armed=null;const j=a==="up"?i-1:i+1;if(j<0||j>=H.length)return;[H[i],H[j]]=[H[j],H[i]];saveHabits()}
  render()};
 $("#add").onclick=()=>{const n=$("#nn").value.trim();if(!n){$("#nn").focus();return}
  S.habits.push({id:"h"+uid(),cat:$("#nc").value,name:n,tip:"",f:$("#nf").value});$("#nn").value="";saveHabits();render()};
+$("#mode").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.mode=b.dataset.m;saveHabits();render()};
 $("#nn").onkeydown=e=>{if(e.key==="Enter")$("#add").click()};
 $("#radd").onclick=()=>{const t=$("#rt").value.trim();if(!t){$("#rt").focus();return}
  const st=$("#rd").value&&$("#rd").value<=today()?$("#rd").value:today();
@@ -468,7 +489,7 @@ $("#v-rev").onclick=e=>{const b=e.target.closest("button[data-rd],button[data-ru
 $("#bk").onclick=async()=>{const t=JSON.stringify(S);$("#bkt").value=t;$("#bkt").hidden=false;$("#bkt").select();
  try{await navigator.clipboard.writeText(t);$("#bkm").textContent="已复制。发到微信「文件传输助手」或备忘录里存好。"}catch(e){$("#bkm").textContent="请长按上面的文字，全选后复制，找地方存好。"}};
 $("#rs").onclick=()=>{const box=$("#bkt");if(box.hidden||!box.value.trim()){box.hidden=false;box.value="";box.placeholder="把之前备份的文字粘贴到这里，再点一次「恢复备份」";box.focus();$("#bkm").textContent="";return}
- try{const o=JSON.parse(box.value);if(!o||!Array.isArray(o.habits))throw 0;S={habits:o.habits,days:o.days||{},revs:o.revs||{},events:o.events||{},v:o.v||0};migrate();
+ try{const o=JSON.parse(box.value);if(!o||!Array.isArray(o.habits))throw 0;S={habits:o.habits,days:o.days||{},revs:o.revs||{},events:o.events||{},v:o.v||0,mode:o.mode||"full"};migrate();
   saveHabits();for(const k in S.days)saveDay(k);for(const k in S.revs)saveRev(k);for(const k in S.events)saveEv(k);
   box.value="";box.hidden=true;$("#bkm").textContent="恢复好了。";render()}
  catch(e){$("#bkm").textContent="这段文字不是有效的备份，请检查是否复制完整。"}};
@@ -493,7 +514,7 @@ if(typeof claude!=="undefined"&&claude&&claude.use)(async()=>{
     else if(d.id.startsWith("e-")&&v&&v.id)events[v.id]={...v}}
    const fresh=!(snap.metadata&&snap.metadata.fromCache);
    const first=!col;if(first)col=c;
-   let needMig=false;if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;needMig=S.v<3}
+   let needMig=false;if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;if(meta.mode)S.mode=meta.mode;needMig=S.v<5}
    else if(first&&fresh){saveHabits();for(const k of Object.keys(S.days))if(!days[k])saveDay(k);for(const k of Object.keys(S.revs))if(!revs[k])saveRev(k);for(const k of Object.keys(S.events))if(!events[k])saveEv(k)}
    const memoK=document.activeElement===$("#memo")?key(cur):null;
    for(const k in days){if(k===memoK)days[k].memo=S.days[k]?.memo??days[k].memo;S.days[k]=days[k]}
