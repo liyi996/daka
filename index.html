@@ -98,6 +98,10 @@ textarea{width:100%;min-height:70px;border-radius:14px;border:2px solid var(--li
 .btn{background:var(--pink3);padding:0 14px;font-weight:700}.btn.p{background:var(--pink);color:#fff}.btn.d{color:var(--red)}
 .addbtn{width:100%;background:var(--pink);color:#fff;font-weight:800;margin-top:12px;border-radius:18px}
 .late{color:var(--red);font-weight:800}
+.ph{background:var(--bg);border-radius:16px;padding:10px 14px;margin-bottom:6px;border-left:5px solid var(--pink2)}
+.ph.now{border-left-color:var(--pink);background:var(--pink3)}.ph.past{opacity:.6}
+.ph b{display:block}.ph span{font-size:14px;color:var(--mute)}.ph.now span{color:var(--ink)}
+#phase small{display:block;font-weight:600;font-size:14px;color:var(--mute);margin-top:2px}
 .dots{display:flex;gap:4px;margin-top:4px}.dots b{width:10px;height:10px;border-radius:50%;background:var(--pink3);border:1.5px solid var(--pink2)}.dots b.y{background:var(--pink);border-color:var(--pink)}
 .rv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--card);border-radius:18px;padding:10px 14px;margin-bottom:8px;align-items:center}
 .rv .t span{display:block;font-size:13px;color:var(--mute)}
@@ -137,6 +141,7 @@ nav.tab button em{font-style:normal;position:absolute;margin-left:22px;margin-to
    <div class="daynav"><button id="prev" aria-label="前一天">‹</button><b id="dlabel">今天</b><button id="next" aria-label="后一天">›</button></div></div>
  </div>
  <div id="chips" class="chips" style="margin-top:12px"></div>
+ <button class="go" id="phase" data-go="me" style="background:var(--card);color:var(--ink);display:block"></button>
  <h2>今天的安排 <small id="plann"></small></h2><div id="tplan"></div><div id="revgo"></div>
  <h2>每日打卡 <small id="dn"></small></h2><div id="list"></div>
  <details class="fold" id="goals"><summary>每周 · 每月 · 年度目标 <small id="gn"></small></summary><div class="in" id="glist"></div></details>
@@ -176,7 +181,8 @@ nav.tab button em{font-style:normal;position:absolute;margin-left:22px;margin-to
 <section id="v-me" hidden>
  <div class="pagehead"><h2>我的 <small id="wlabel"></small></h2></div>
  <div class="kpis"><div><b id="k1">0</b><span>本月打卡天数</span></div><div><b id="k2">0</b><span>最长连续</span></div><div><b id="k3">0</b><span>皮肤很好的天</span></div></div>
- <details class="fold" open><summary>本周完成情况</summary><div class="in" id="bars"></div></details>
+ <details class="fold" open><summary>考研路线图 <small>到 2028 年 4 月入学</small></summary><div class="in" id="road"></div></details>
+ <details class="fold"><summary>本周完成情况</summary><div class="in" id="bars"></div></details>
  <details class="fold"><summary>本月 · 今年目标</summary><div class="in" id="bars2"></div></details>
  <details class="fold"><summary>管理打卡项目 <small id="hn"></small></summary><div class="in">
   <div class="ed" style="background:var(--bg)"><input type="text" id="nn" placeholder="新项目，例如：喝够 1.5 升水" maxlength="40" aria-label="新项目名称"><button class="btn p" id="add">添加</button>
@@ -209,6 +215,22 @@ const DEF=[["作息","12 点半前睡觉","每周往前提 30 分钟也算进步
 ["考研","英语 / TOEIC 30 分钟","","d"],["考研","研究计划或查学校资料","","w1"]];
 const DEF2=[["d13","其他","月底复盘：看日历和皮肤记录","","m1"],["d14","饮食","皮肤拍照记录一次","每月同一光线下拍","m1"],
 ["d15","考研","考一次 TOEIC","","y1"],["d16","考研","联系研究生导师","","y1"],["d17","其他","读完一本书","日语书更好","y4"]];
+const DEF3=[["p1","考研","读 1 篇日语护理论文摘要","记下 5 个专业词","w2"],["p2","考研","TOEIC 做一套模拟题","听力 + 阅读，计时做","w1"],
+["p3","日语","录一遍 3 分钟面试回答","自我介绍 / 为什么读研 / 想研究什么","w2"],["p4","其他","周日复盘：看下周日程和复习","","w1"],
+["p5","考研","研究计划书推进一次","写一节或改一遍","m2"],["p6","考研","整理论文笔记和专业词汇","","m1"]];
+const EV3=[["g01","todo","报名并考第一次 TOEIC（摸底）","2027-03-31","先看看自己在哪个分数"],["g02","todo","选好 2–3 位想联系的导师","2027-03-31","看研究室主页和论文"],
+["g03","todo","研究计划书第 1 稿","2027-03-31","主题和护理背景挂钩，如在日外国人护理"],["g04","todo","确认三所学校 2028 年度募集要项","2027-05-31","考试日、英语要求、出愿材料"],
+["g05","todo","研究计划书第 2 稿","2027-05-31",""],["g06","todo","给导师发邮件，争取面谈","2027-06-30","至少 1 位回复"],
+["g07","todo","第二次 TOEIC，目标 700 以上","2027-06-30","冲名大最好 750–800"],["g08","todo","研究计划书第 3 稿（给导师看过）","2027-07-15",""],
+["g09","todo","日语 3 分钟面试回答能流利说","2027-06-30","被追问 2–3 轮也接得住"],["g10","todo","准备好出愿材料","2027-07-31",""],
+["g11","key","名大 院试","2027-08-25","约 8 月底，以当年要项为准"],["g12","key","藤田医科大 院试","2027-09-05","约 9 月初，以当年要项为准"],
+["g13","key","名市大 院试","2027-09-15","约 9 月中，以当年要项为准"],["g14","todo","如需要：二次募集补报","2028-01-31","藤田、爱知医科大"],["g15","key","研究生入学","2028-04-01",""]];
+const PH=[["2026-12-01","2027-03-31","打基础","TOEIC 每天 30 分钟，1–3 月考一次摸底；日语每天约 60 分钟；选好 2–3 位导师；3 月底前写完研究计划书第 1 稿。"],
+["2027-04-01","2027-05-31","联系导师","给导师发邮件争取面谈；研究计划书第 2 稿；确认三所学校的募集要项。"],
+["2027-06-01","2027-07-31","冲刺","6 月前第二次 TOEIC 目标 700 以上；每周练模拟面试；研究计划书第 3 稿；准备出愿材料。"],
+["2027-08-01","2027-09-30","考试","名大约 8 月底，藤田约 9 月初，名市大约 9 月中（以当年要项为准）。"],
+["2027-10-01","2028-03-31","等结果和过渡","看结果；需要的话 1–2 月二次募集补报；入学前准备。"],["2028-04-01","2028-04-30","入学","2028 年 4 月入学。"]];
+const YEAR=["TOEIC 稳定 700 以上，冲名大到 750–800","至少 1 位导师回复或愿意面谈","研究计划书改到第 3 稿以上","能用日语自然说 3 分钟面试回答"];
 const LK="liyi-daka-v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -226,8 +248,14 @@ let S={habits:null,days:{},revs:{},events:{},v:0};
 try{const c=JSON.parse(localStorage.getItem(LK)||"null");if(c&&c.habits)S={...S,...c}}catch(e){}
 S.revs=S.revs||{};S.events=S.events||{};S.days=S.days||{};
 if(!S.habits)S.habits=DEF.map(([cat,name,tip,f],i)=>({id:"d"+i,cat,name,tip,f}));
-function migrate(){if((S.v||0)<2){for(const[id,cat,name,tip,f]of DEF2)if(!S.habits.some(h=>h.id===id))S.habits.push({id,cat,name,tip,f});S.v=2;return true}return false}
-migrate();
+/* 版本升级：只添加缺少的项目，不改、不删已有记录 */
+let added=[];
+function migrate(){const v0=S.v||0;added=[];
+ if(v0<2)for(const[id,cat,name,tip,f]of DEF2)if(!S.habits.some(h=>h.id===id))S.habits.push({id,cat,name,tip,f});
+ if(v0<3){for(const[id,cat,name,tip,f]of DEF3)if(!S.habits.some(h=>h.id===id))S.habits.push({id,cat,name,tip,f});
+  for(const[id,type,title,date,note]of EV3)if(!S.events[id]){S.events[id]={id,type,title,date,time:"",note,done:false,doneAt:"",created:"2026-12-10"};added.push(id)}}
+ S.v=3;return v0<3}
+const migrated=migrate();
 let view="today",pview="cal",cur=new Date(),month=new Date(),sel=null,col=null,armed=null,justId=null,editing=null,etype="appt";
 const today=()=>key(new Date());
 const cache=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
@@ -288,6 +316,9 @@ function rToday(){
  const keys=evs().filter(e=>e.type==="key"&&e.date>=t).sort((a,b)=>a.date<b.date?-1:1).slice(0,4);
  $("#chips").innerHTML=keys.map(e=>{const d=diff(t,e.date);return `<button class="chip" data-e="${esc(e.id)}" style="text-align:start"><span>${esc(e.title)}</span><b>${d?d+" 天":"今天"}</b><span>${md(e.date)}</span></button>`}).join("");
  $("#chips").hidden=!keys.length;
+/* 当前阶段 */
+ const ph=PH.find(p=>t>=p[0]&&t<=p[1]);
+ $("#phase").hidden=!ph;if(ph)$("#phase").innerHTML=`当前阶段：${esc(ph[2])}（到 ${md(ph[1])}）<small>${esc(ph[3])}</small>`;
  /* 当天安排 + 逾期待办 */
  const list=evOn(k);
  const over=isT?evs().filter(e=>e.type==="todo"&&!e.done&&isK(e.date)&&e.date<t):[];
@@ -370,6 +401,10 @@ const bar=(name,n,g)=>`<div class="bar"><div class="r"><span>${esc(name)}</span>
 function rMe(){
  const t=new Date(),tk=today();
  let c=0;for(let i=1;i<=t.getDate();i++)if(ok(key(new Date(t.getFullYear(),t.getMonth(),i))))c++;
+ const tt=today(),ym=m=>m.slice(0,4)+"年"+(+m.slice(5,7))+"月";
+ $("#road").innerHTML='<div class="lvl">2027 年度目标</div>'+YEAR.map(y=>`<div class="ph" style="padding:8px 14px"><span style="color:var(--ink)">${esc(y)}</span></div>`).join("")+'<div class="lvl">分阶段</div>'+
+  PH.map(p=>{const now=tt>=p[0]&&tt<=p[1],past=tt>p[1];return `<div class="ph${now?" now":""}${past?" past":""}"><b>${ym(p[0])===ym(p[1])?ym(p[0]):ym(p[0])+"–"+ym(p[1])} · ${esc(p[2])}${now?"（现在）":""}</b><span>${esc(p[3])}</span></div>`}).join("")+
+  '<p class="note" style="margin:6px 4px 0">每天、每周、每月要做的已经放进打卡项目；各阶段的里程碑在「日程 → 长期待办」里，考试日在日历上。考试日期是按往年估的，正式报名前看当年的募集要项。</p>';
  $("#k1").textContent=c;$("#k2").textContent=longest();$("#k3").textContent=Object.values(S.days).filter(d=>d.skin==="good").length;
  const s=weekStart(t);$("#wlabel").textContent="本周 "+md(key(s))+" – "+md(key(addD(s,6)));
  $("#bars").innerHTML=S.habits.filter(h=>"dw".includes(per(h))).map(h=>{let n=0;if(per(h)==="d"){for(let i=0;i<7;i++)if(day(key(addD(s,i))).done[h.id])n++}else n=pcount(h,tk);return bar(h.name,n,h.f==="d"?7:goal(h))}).join("")||'<div class="empty">还没有项目</div>';
@@ -437,6 +472,7 @@ $("#rs").onclick=()=>{const box=$("#bkt");if(box.hidden||!box.value.trim()){box.
   saveHabits();for(const k in S.days)saveDay(k);for(const k in S.revs)saveRev(k);for(const k in S.events)saveEv(k);
   box.value="";box.hidden=true;$("#bkm").textContent="恢复好了。";render()}
  catch(e){$("#bkm").textContent="这段文字不是有效的备份，请检查是否复制完整。"}};
+if(migrated)cache();
 render();
 let lastT=today();setInterval(()=>{if(today()!==lastT){if(key(cur)===lastT)cur=new Date();lastT=today();render()}},60000);
 /* 云端同步（在 Claude 里打开时）；手机网页版没有云端，数据存在本机 */
@@ -457,13 +493,14 @@ if(typeof claude!=="undefined"&&claude&&claude.use)(async()=>{
     else if(d.id.startsWith("e-")&&v&&v.id)events[v.id]={...v}}
    const fresh=!(snap.metadata&&snap.metadata.fromCache);
    const first=!col;if(first)col=c;
-   if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;if(migrate())saveHabits()}
+   let needMig=false;if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;needMig=S.v<3}
    else if(first&&fresh){saveHabits();for(const k of Object.keys(S.days))if(!days[k])saveDay(k);for(const k of Object.keys(S.revs))if(!revs[k])saveRev(k);for(const k of Object.keys(S.events))if(!events[k])saveEv(k)}
    const memoK=document.activeElement===$("#memo")?key(cur):null;
    for(const k in days){if(k===memoK)days[k].memo=S.days[k]?.memo??days[k].memo;S.days[k]=days[k]}
    const keepLocal=first&&!meta;
    if(fresh||Object.keys(revs).length)S.revs={...(keepLocal?S.revs:{}),...revs};
    if(fresh||Object.keys(events).length)S.events={...(keepLocal?S.events:{}),...events};
+   if(needMig&&fresh&&migrate()){saveHabits();for(const k of added)saveEv(k)}
    $("#sync").textContent="已开启云端保存：在 Claude 里打开，手机和电脑都是同一份记录。";
    cache();if(!(view==="plan"&&!$("#evf").hidden))render();
   },err=>{clearTimeout(tm);$("#sync").textContent="云端读取失败，数据先存在这台设备上。"});
