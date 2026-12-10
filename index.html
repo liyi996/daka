@@ -314,7 +314,17 @@ function migrate(){const v0=S.v||0;added=[];
  if(v0<7){const H=id=>S.habits.find(h=>h.id===id);
   if(!H("t1")){const i=Math.max(0,S.habits.findIndex(h=>h.id==="p2")+1);S.habits.splice(i||S.habits.length,0,{id:"t1",cat:"考研",name:"TOEIC 练习 45 分钟",tip:"听力 + 阅读 Part 7 轮着练；为藤田（550 分免考英语）和名市大（分数折算 30 分）准备",f:"w3"})}
   for(const[id,type,title,date,note]of EV7)if(!S.events[id]){S.events[id]={id,type,title,date,time:"",note,done:false,doneAt:"",created:"2026-12-10"};added.push(id)}}
- S.v=7;return v0<7}
+ if(v0<8){const H=id=>S.habits.find(h=>h.id===id);
+  const q1=H("q1"),q2=H("q2"),q4=H("q4"),q6=H("q6"),en=H("d11");
+  const T1="J-STAGE 日英对照摘要或《看護研究》；查看護roo! 只记读音、意思、日英对照。12/31 前日语、英语各 10 个，之后各 20 个。全职约 30 分钟，兼职约 15 分钟";
+  const T2="自己收集的词录进 Anki 或 Quizlet；先复习旧词，再背新词";
+  if(q1&&q1.name==="医疗日语 30 分钟"){q1.name="读 1 篇日英对照摘要，记医疗词";q1.tip=T1;delete q1.mode}
+  else if(!q1)S.habits.push({id:"q1",cat:"日语",name:"读 1 篇日英对照摘要，记医疗词",tip:T1,f:"d"});
+  if(q2&&/^医疗英语词汇 \d+ 分钟$/.test(q2.name)){q2.name="Anki 复习医疗词 15 分钟";q2.tip=T2;delete q2.mode}
+  else if(!q2)S.habits.push({id:"q2",cat:"考研",name:"Anki 复习医疗词 15 分钟",tip:T2,f:"d"});
+  if(en&&en.tip==="先不查词典读一遍摘要，再查词精读；生词录进「复习」，分类选英语")en.tip="先不查词典读一遍摘要，再查词精读；生词录进 Anki";
+  S.habits=S.habits.filter(h=>!((h===q4&&h.name==="医疗日语 15 分钟")||(h===q6&&h.name==="医疗英语 15 分钟")))}
+ S.v=8;return v0<8}
 const migrated=migrate();
 let view="today",pview="cal",cur=new Date(),month=new Date(),sel=null,col=null,armed=null,justId=null,editing=null,etype="appt";
 const today=()=>key(new Date());
@@ -559,7 +569,7 @@ if(typeof claude!=="undefined"&&claude&&claude.use)(async()=>{
     else if(d.id.startsWith("e-")&&v&&v.id)events[v.id]={...v}}
    const fresh=!(snap.metadata&&snap.metadata.fromCache);
    const first=!col;if(first)col=c;
-   let needMig=false;if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;if(meta.mode)S.mode=meta.mode;needMig=S.v<7}
+   let needMig=false;if(meta&&Array.isArray(meta.habits)){S.habits=meta.habits.map(h=>({...h}));S.v=meta.v||0;if(meta.mode)S.mode=meta.mode;needMig=S.v<8}
    else if(first&&fresh){saveHabits();for(const k of Object.keys(S.days))if(!days[k])saveDay(k);for(const k of Object.keys(S.revs))if(!revs[k])saveRev(k);for(const k of Object.keys(S.events))if(!events[k])saveEv(k)}
    const memoK=document.activeElement===$("#memo")?key(cur):null;
    for(const k in days){if(k===memoK)days[k].memo=S.days[k]?.memo??days[k].memo;S.days[k]=days[k]}
